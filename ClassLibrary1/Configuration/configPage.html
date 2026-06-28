@@ -10,7 +10,7 @@
          data-controller="configurationpage?name=subtitlemerger.js">
         <div data-role="content">
             <div class="content-primary">
-                <h1>Subtitle Merger <span style="font-size:0.5em; color:#888;">v8.9.0</span></h1>
+                <h1>字幕合并器 <span style="font-size:0.5em; color:#888;">v8.9.0</span></h1>
 
                 <style>
                     .merger-card { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 15px; margin-bottom: 15px; }
@@ -31,101 +31,117 @@
                     .option-group { display: flex; flex-direction: column; gap: 5px; }
                     .option-group label { color: #9fb0c2; font-size: 0.9em; }
                     .option-group select, .option-group input[type="number"] { width: 100%; padding: 8px; border: 1px solid #444; border-radius: 5px; background: rgba(0,0,0,0.3); color: #e6eaf0; }
+                    .merge-action { display: inline-flex; align-items: center; gap: 8px; }
+                    .button-spinner {
+                        display: none;
+                        width: 14px;
+                        height: 14px;
+                        border: 2px solid rgba(255,255,255,0.35);
+                        border-top-color: #ffffff;
+                        border-radius: 50%;
+                        animation: subMergerSpin 0.8s linear infinite;
+                    }
+                    .button-submit.is-loading .button-spinner { display: inline-block; }
+                    .button-submit.is-loading { opacity: 0.9; cursor: progress; }
+                    @keyframes subMergerSpin {
+                        from { transform: rotate(0deg); }
+                        to { transform: rotate(360deg); }
+                    }
                 </style>
 
                 <!-- Info Section -->
-                <div id="movieInfo" class="status-box status-warning">Cliquez sur "Charger les films"</div>
+                <div id="movieInfo" class="status-box status-warning">请先点击“加载媒体”</div>
 
                 <!-- Step 1: Load Movies -->
                 <div class="merger-card">
-                    <h3>1. Charger les medias</h3>
+                    <h3>1. 加载媒体</h3>
                     <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                         <button id="btnLoad" type="button" is="emby-button" class="raised button-submit">
-                            <span>Charger</span>
+                            <span>加载</span>
                         </button>
                         <select id="libraryFilter" is="emby-select" style="min-width:150px;">
-                            <option value="">Toutes les mediatheques</option>
+                            <option value="">全部媒体库</option>
                         </select>
                         <select id="typeFilter" is="emby-select" style="min-width:120px;">
-                            <option value="">Tous types</option>
-                            <option value="Movie">Films uniquement</option>
-                            <option value="Episode">Series uniquement</option>
+                            <option value="">全部类型</option>
+                            <option value="Movie">仅电影</option>
+                            <option value="Episode">仅剧集</option>
                         </select>
                     </div>
                 </div>
 
                 <!-- Step 2: Select Movie -->
                 <div class="merger-card">
-                    <h3>2. Selectionner un film ou episode</h3>
-                    <input type="text" id="searchFilter" placeholder="Rechercher..." style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #444; border-radius:5px; background:rgba(0,0,0,0.3); color:#e6eaf0;">
+                    <h3>2. 选择电影或剧集</h3>
+                    <input type="text" id="searchFilter" placeholder="搜索..." style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #444; border-radius:5px; background:rgba(0,0,0,0.3); color:#e6eaf0;">
                     <select id="moviesSelect" is="emby-select" style="width:100%; max-height:250px; overflow-y:auto; font-size:14px;">
-                        <option value="">-- Chargez d'abord --</option>
+                        <option value="">-- 请先加载 --</option>
                     </select>
                     <div id="itemCount" style="margin-top:8px; color:#888; font-size:0.85em;"></div>
                 </div>
 
                 <!-- Step 2b: Select Version (if multiple) -->
                 <div id="versionSection" class="merger-card" style="display:none;">
-                    <h3>2b. Selectionner la version</h3>
+                    <h3>2b. 选择版本</h3>
                     <p style="color:#ff9800; font-size:0.85em; margin:0 0 10px 0;">
-                        Cet element a plusieurs versions. Selectionnez celle a utiliser :
+                        该项目有多个版本，请选择要使用的版本：
                     </p>
                     <select id="versionSelect" is="emby-select" style="width:100%;">
-                        <option value="">-- Choisir --</option>
+                        <option value="">-- 请选择 --</option>
                     </select>
                 </div>
 
                 <!-- Step 3: Subtitles -->
                 <div id="subtitlesSection" class="merger-card" style="display:none;">
                     <h3 style="display:flex; justify-content:space-between; align-items:center;">
-                        3. Sous-titres
+                        3. 字幕
                         <button id="btnRefresh" type="button" is="emby-button" class="raised" style="padding:5px 10px; font-size:0.8em;">
-                            Recharger
+                            重新加载
                         </button>
                     </h3>
                     <p style="color:#9fb0c2; font-size:0.85em; margin:0 0 10px 0;">
-                        <strong>Note:</strong> Si vous ajoutez/supprimez des sous-titres, allez dans <em>Mediatheque &gt; Actualiser les fichiers</em> d'abord, puis cliquez sur Recharger.
+                        <strong>提示：</strong>如果您新增或删除了字幕，请先到 <em>媒体库 &gt; 刷新文件</em>，然后再点击“重新加载”。
                     </p>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
                         <div>
-                            <label style="color:#9fb0c2;">Sous-titre 1 (HAUT)</label>
+                            <label style="color:#9fb0c2;">字幕 1（上）</label>
                             <select id="sub1" is="emby-select" style="width:100%;"><option value="">--</option></select>
                         </div>
                         <div>
-                            <label style="color:#9fb0c2;">Sous-titre 2 (BAS)</label>
+                            <label style="color:#9fb0c2;">字幕 2（下）</label>
                             <select id="sub2" is="emby-select" style="width:100%;"><option value="">--</option></select>
                         </div>
                     </div>
                     <div id="imageWarning" class="status-box status-warning" style="display:none; margin-top:15px;">
-                        <strong>Attention:</strong> Vous avez selectionne un sous-titre IMAGE (bitmap).<br>
-                        L'extraction sera tentee mais peut echouer. Si cela ne fonctionne pas, utilisez
+                        <strong>注意：</strong>您选择了一个图像字幕（bitmap）。<br>
+                        系统会尝试提取，但可能失败。如果无法成功，请先使用
                         <a href="https://github.com/SubtitleEdit/subtitleedit" target="_blank" style="color:#00a4dc;">SubtitleEdit</a>
-                        pour convertir le sous-titre en SRT d'abord (OCR).
+                        通过 OCR 将字幕转换为 SRT。
                     </div>
                 </div>
 
                 <!-- Step 4: Options -->
                 <div id="optionsSection" class="merger-card" style="display:none;">
-                    <h3>4. Options de fusion</h3>
+                    <h3>4. 合并选项</h3>
                     <div class="options-grid">
                         <div class="option-group">
-                            <label for="mergeMode">Mode de fusion:</label>
+                            <label for="mergeMode">合并模式：</label>
                             <select id="mergeMode" is="emby-select">
-                                <option value="all">Tous les sous-titres</option>
-                                <option value="overlapping">Chevauchement uniquement</option>
-                                <option value="primary">Priorite langue 1</option>
+                                <option value="all">全部字幕：将两个文件完全合并</option>
+                                <option value="overlapping">仅重叠部分：仅保留时间戳重叠的字幕</option>
+                                <option value="primary">优先语言 1：使用语言 1，用语言 2填补空白</option>
                             </select>
                         </div>
                         <div class="option-group">
-                            <label for="tolerance">Tolerance (ms):</label>
-                            <input type="number" id="tolerance" value="700" min="0" max="5000" step="100">
+                            <label for="tolerance">容差（毫秒）：</label>
+                            <input type="number" id="tolerance" value="500" min="0" max="5000" step="100">
                         </div>
                         <div class="option-group">
-                            <label for="offset1">Decalage sous-titre 1 (ms):</label>
+                            <label for="offset1">字幕 1 偏移（毫秒）：</label>
                             <input type="number" id="offset1" value="0" step="100">
                         </div>
                         <div class="option-group">
-                            <label for="offset2">Decalage sous-titre 2 (ms):</label>
+                            <label for="offset2">字幕 2 偏移（毫秒）：</label>
                             <input type="number" id="offset2" value="0" step="100">
                         </div>
                     </div>
@@ -133,36 +149,36 @@
 
                 <!-- Step 5: Merge Mode -->
                 <div id="mergeModeSection" class="merger-card" style="display:none;">
-                    <h3>5. Source de fusion</h3>
+                    <h3>5. 合并来源</h3>
                     <div class="merge-mode-toggle">
                         <div id="modeLocal" class="merge-mode-btn active" data-mode="local">
-                            <span class="mode-title">Fusion locale</span>
-                            <span class="mode-desc">Rapide, traitement sur le serveur Emby</span>
+                            <span class="mode-title">本地合并</span>
+                            <span class="mode-desc">快速，处理在 Emby 服务器上完成</span>
                         </div>
                         <div id="modeCloud" class="merge-mode-btn" data-mode="cloud">
-                            <span class="mode-title">DoubleSub.io <span class="cloud-badge">Cloud</span></span>
-                            <span class="mode-desc">API cloud (cle requise)</span>
+                            <span class="mode-title">DoubleSub.io <span class="cloud-badge">云端</span></span>
+                            <span class="mode-desc">云端 API（需要密钥）</span>
                         </div>
                     </div>
                     <div id="apiKeySection" style="margin-top:15px; display:none;">
                         <div class="option-group">
-                            <label for="apiKey">Cle API DoubleSub.io:</label>
+                            <label for="apiKey">DoubleSub.io API 密钥：</label>
                             <input type="text" id="apiKey" placeholder="dsub_xxxxxxxxxxxxxxxx" style="width:100%; padding:8px; border:1px solid #444; border-radius:5px; background:rgba(0,0,0,0.3); color:#e6eaf0; font-family:monospace;">
                         </div>
                         <p style="color:#9fb0c2; font-size:0.8em; margin-top:8px;">
-                            Obtenez votre cle gratuite sur <a href="https://doublesub.io/api/v1/docs" target="_blank" style="color:#00a4dc;">doublesub.io/api/v1/docs</a> (50 fusions/jour)
+                            请在 <a href="https://doublesub.io/api/v1/docs" target="_blank" style="color:#00a4dc;">doublesub.io/api/v1/docs</a> 获取免费密钥（每日 50 次合并）
                         </p>
                     </div>
                     <div id="cloudStatus" class="status-box status-info" style="margin-top:10px; display:none;">
-                        Verification de DoubleSub.io...
+                        正在验证 DoubleSub.io...
                     </div>
                 </div>
 
                 <!-- Step 6: Merge -->
                 <div id="mergeSection" class="merger-card" style="display:none;">
-                    <h3>6. Fusionner</h3>
+                    <h3>6. 合并</h3>
                     <button id="btnMerge" type="button" is="emby-button" class="raised button-submit">
-                        <span>Fusionner les sous-titres</span>
+                        <span class="merge-action"><span class="button-spinner" aria-hidden="true"></span><span class="button-label">合并字幕</span></span>
                     </button>
                 </div>
 

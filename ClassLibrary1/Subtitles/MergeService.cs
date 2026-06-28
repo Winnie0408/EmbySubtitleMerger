@@ -58,6 +58,12 @@ namespace EmbySubtitleMerger.Subtitles
 
         /// <summary>Cle API DoubleSub.io (requise pour le mode cloud)</summary>
         public string? DoubleSubApiKey { get; set; }
+
+        /// <summary>语言标签 1，用于输出文件名</summary>
+        public string? PrimaryLabel { get; set; }
+
+        /// <summary>语言标签 2，用于输出文件名</summary>
+        public string? SecondaryLabel { get; set; }
     }
     
     /// <summary>
@@ -189,18 +195,18 @@ namespace EmbySubtitleMerger.Subtitles
                         var isExt = stream.TryGetProperty("IsExternal", out var e) && e.GetBoolean();
                         var isText = stream.TryGetProperty("IsTextSubtitleStream", out var txt) && txt.GetBoolean();
                         var title = stream.TryGetProperty("Title", out var ti) ? ti.GetString() : "";
+                        var displayTitle = stream.TryGetProperty("DisplayTitle", out var dt) ? dt.GetString() : "";
                         
                         var color = isText ? "#4CAF50" : "#ff9800";
                         var typeLabel = isText ? "TXT" : "IMG";
                         var extLabel = isExt ? "[EXT]" : "[INT]";
+                        var subtitleLabel = GetSubtitleLabel(lang, codec, title, displayTitle);
                         
                         html.Append($"<div style='padding:8px;margin:5px 0;background:rgba(0,0,0,0.3);border-radius:5px;border-left:3px solid {color};'>");
                         html.Append($"<input type='checkbox' class='sub-check' data-index='{index}' data-text='{isText}' style='margin-right:8px;'>");
                         html.Append($"<span style='color:{color};font-weight:bold;'>{typeLabel}</span> ");
                         html.Append($"<span style='color:#888;'>{extLabel}</span> ");
-                        html.Append($"<span style='color:#e6eaf0;'>#{index} {lang?.ToUpper()} ({codec})</span>");
-                        if (!string.IsNullOrEmpty(title))
-                            html.Append($" <span style='color:#666;'>- {WebUtility.HtmlEncode(title)}</span>");
+                        html.Append($"<span style='color:#e6eaf0;'>#{index} {WebUtility.HtmlEncode(subtitleLabel)}</span>");
                         if (!isText)
                             html.Append($" <span style='color:#ff9800;font-size:0.8em;'>(nécessite OCR)</span>");
                         html.Append("</div>");
@@ -334,7 +340,7 @@ namespace EmbySubtitleMerger.Subtitles
                     }
                 }
 
-                var outputPath = Path.Combine(videoDir, $"{videoName}.dual.srt");
+                var outputPath = Path.Combine(videoDir, BuildOutputFileName(videoName, request.PrimaryLabel, request.SecondaryLabel));
 
                 // Déterminer quels fichiers sont temporaires (à nettoyer après)
                 bool sub1IsTemp = !request.Primary1IsExternal;
@@ -510,6 +516,7 @@ namespace EmbySubtitleMerger.Subtitles
                 {
                     ToleranceMs = toleranceMs,
                     UsePositioning = true,
+                    SecondaryFontSizePercent = 80,
                     PrimaryColor = color1,
                     SecondaryColor = color2
                 };
@@ -571,6 +578,65 @@ namespace EmbySubtitleMerger.Subtitles
         private static string CreateHtmlResponse(string content)
         {
             return $"<html><head><meta charset='utf-8'></head><body style='margin:0;padding:10px;background:transparent;font-family:system-ui;color:#e6eaf0;'>{content}</body></html>";
+        }
+
+        private static string BuildOutputFileName(string videoName, string? primaryLabel, string? secondaryLabel)
+        {
+            var left = SanitizeFileNamePart(string.IsNullOrWhiteSpace(primaryLabel) ? "Primary" : primaryLabel);
+            var right = SanitizeFileNamePart(string.IsNullOrWhiteSpace(secondaryLabel) ? "Secondary" : secondaryLabel);
+            return $"{videoName}.{left}+{right}.srt";
+        }
+
+        private static string SanitizeFileNamePart(string value)
+        {
+            foreach (var invalid in Path.GetInvalidFileNameChars())
+            {
+                value = value.Replace(invalid, '_');
+            }
+
+            value = value.Replace(Path.DirectorySeparatorChar, '_');
+            value = value.Replace(Path.AltDirectorySeparatorChar, '_');
+            value = value.Replace(':', '_');
+            return value.Trim();
+        }
+
+        private static string GetSubtitleLabel(string? language, string? codec, string? title, string? displayTitle)
+        {
+            var subtitleTitle = !string.IsNullOrWhiteSpace(displayTitle) ? displayTitle : title;
+            var languageLabel = GetLanguageDisplayName(language, subtitleTitle);
+            var codecLabel = string.IsNullOrWhiteSpace(codec) ? "?" : codec.ToUpperInvariant();
+
+            if (!string.IsNullOrWhiteSpace(subtitleTitle))
+            {
+                return $"{subtitleTitle} ({codecLabel})";
+            }
+
+            return $"{languageLabel} ({codecLabel})";
+        }
+
+        private static string GetLanguageDisplayName(string? language, string? title)
+        {
+            var raw = (language ?? string.Empty).ToLowerInvariant().Replace('_', '-');
+            var subtitleTitle = title ?? string.Empty;
+
+            if (subtitleTitle.Contains("繁体", StringComparison.OrdinalIgnoreCase) || subtitleTitle.Contains("繁體", StringComparison.OrdinalIgnoreCase))
+                return "Chinese Traditional";
+            if (subtitleTitle.Contains("简体", StringComparison.OrdinalIgnoreCase) || subtitleTitle.Contains("簡體", StringComparison.OrdinalIgnoreCase))
+                return "Chinese Simplified";
+
+            return raw switch
+            {
+                "zh" or "chi" or "zho" or "zh-cn" or "zh-hans" or "zh-sg" => "Chinese Simplified",
+                "zh-tw" or "zh-hant" or "zh-hk" or "zh-mo" => "Chinese Traditional",
+                "en" or "eng" => "English",
+                "ko" or "kor" => "Korean",
+                "ja" or "jpn" => "Japanese",
+                "fr" or "fra" or "fre" => "French",
+                "es" or "spa" => "Spanish",
+                "de" or "ger" or "deu" => "German",
+                "und" or "" => "Unknown",
+                _ => language ?? "Unknown"
+            };
         }
     }
 

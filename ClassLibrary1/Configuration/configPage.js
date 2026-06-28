@@ -41,6 +41,87 @@ define([], function () {
         }
     }
 
+    function getLanguageDisplayName(language, title) {
+        var raw = (language || '').toLowerCase().replace(/_/g, '-');
+        var subtitleTitle = (title || '').trim();
+
+        if (subtitleTitle && /繁体|繁體|traditional/i.test(subtitleTitle)) return 'Chinese Traditional';
+        if (subtitleTitle && /简体|簡體|simplified/i.test(subtitleTitle)) return 'Chinese Simplified';
+
+        switch (raw) {
+            case 'zh':
+            case 'chi':
+            case 'zho':
+            case 'zh-cn':
+            case 'zh-hans':
+            case 'zh-sg':
+                return 'Chinese Simplified';
+            case 'zh-tw':
+            case 'zh-hant':
+            case 'zh-hk':
+            case 'zh-mo':
+                return 'Chinese Traditional';
+            case 'en':
+            case 'eng':
+                return 'English';
+            case 'ko':
+            case 'kor':
+                return 'Korean';
+            case 'ja':
+            case 'jpn':
+                return 'Japanese';
+            case 'fr':
+            case 'fra':
+            case 'fre':
+                return 'French';
+            case 'es':
+            case 'spa':
+                return 'Spanish';
+            case 'de':
+            case 'ger':
+            case 'deu':
+                return 'German';
+            case 'und':
+            case '':
+                return 'Unknown';
+            default:
+                return language ? language.charAt(0).toUpperCase() + language.slice(1).toLowerCase() : 'Unknown';
+        }
+    }
+
+    function getSubtitleDisplayLabel(stream) {
+        var language = stream.Language || stream.DisplayLanguage || 'und';
+        var codec = (stream.Codec || '?').toUpperCase();
+        var title = (stream.Title || stream.DisplayTitle || '').trim();
+
+        if (title) {
+            return title + ' (' + codec + ')';
+        }
+
+        return getLanguageDisplayName(language, title) + ' (' + codec + ')';
+    }
+
+    function getSubtitleLanguageTag(stream) {
+        var language = stream.Language || stream.DisplayLanguage || 'und';
+        var title = (stream.Title || stream.DisplayTitle || '').trim();
+        var codec = (stream.Codec || '').trim().toUpperCase();
+        var label = getLanguageDisplayName(language, title);
+        return codec ? label + ' (' + codec + ')' : label;
+    }
+
+    function setMergeLoading(view, isLoading) {
+        var btnMerge = view.querySelector('#btnMerge');
+        if (!btnMerge) return;
+
+        btnMerge.disabled = isLoading;
+        btnMerge.classList.toggle('is-loading', isLoading);
+
+        var label = btnMerge.querySelector('.button-label');
+        if (label) {
+            label.textContent = isLoading ? '处理中...' : '合并字幕';
+        }
+    }
+
     function loadLibraries(view) {
         var apiClient = getApiClient();
         if (!apiClient) return;
@@ -51,7 +132,7 @@ define([], function () {
         apiClient.getJSON(url).then(function(data) {
             libraries = data.Items || [];
             var libSelect = view.querySelector('#libraryFilter');
-            libSelect.innerHTML = '<option value="">Toutes les mediatheques</option>';
+            libSelect.innerHTML = '<option value="">全部媒体库</option>';
 
             for (var i = 0; i < libraries.length; i++) {
                 var lib = libraries[i];
@@ -70,7 +151,7 @@ define([], function () {
     }
 
     function loadMovies(view) {
-        log(view, 'Chargement en cours...');
+        log(view, '媒体加载中...');
 
         var apiClient = getApiClient();
         if (!apiClient) {
@@ -120,10 +201,10 @@ define([], function () {
             view.querySelector('#searchFilter').value = '';
 
             updateMoviesList(view);
-            success(view, allMovies.length + ' elements charges!');
+            success(view, '已加载 ' + allMovies.length + ' 个项目');
         }).catch(function (e) {
             console.error('[SubMerger] Error:', e);
-            error(view, 'Erreur: ' + (e.message || e));
+            error(view, '错误：' + (e.message || e));
         });
     }
 
@@ -159,8 +240,8 @@ define([], function () {
         sel.innerHTML = '';
 
         if (filteredMovies.length === 0) {
-            sel.innerHTML = '<option value="">-- Aucun resultat --</option>';
-            countEl.textContent = '0 element';
+            sel.innerHTML = '<option value="">-- 无结果 --</option>';
+            countEl.textContent = '0 项';
             return;
         }
 
@@ -172,8 +253,8 @@ define([], function () {
             sel.appendChild(opt);
         }
 
-        countEl.textContent = filteredMovies.length + ' element(s) affiche(s)' +
-            (filteredMovies.length !== allMovies.length ? ' sur ' + allMovies.length : '');
+        countEl.textContent = '已显示 ' + filteredMovies.length + ' 项' +
+            (filteredMovies.length !== allMovies.length ? ' / 共 ' + allMovies.length + ' 项' : '');
     }
 
     function onMovieChange(view) {
@@ -195,7 +276,7 @@ define([], function () {
 
         currentMovie = filteredMovies[idx];
         currentMediaSource = null;
-        log(view, 'Chargement des details...');
+        log(view, '正在加载详情...');
 
         // Recharger les donnees completes de l'item pour avoir toutes les MediaSources
         var apiClient = getApiClient();
@@ -212,12 +293,12 @@ define([], function () {
             if (fIdx >= 0) filteredMovies[fIdx] = data;
             currentMovie = data;
 
-            log(view, 'Selection: ' + getItemLabel(currentMovie));
+            log(view, '已选择：' + getItemLabel(currentMovie));
             showMediaSources(view);
         }).catch(function(e) {
             console.error('[SubMerger] Error loading item details:', e);
             // Fallback: utiliser les donnees du chargement en masse
-            log(view, 'Selection: ' + getItemLabel(currentMovie));
+            log(view, '已选择：' + getItemLabel(currentMovie));
             showMediaSources(view);
         });
     }
@@ -236,11 +317,11 @@ define([], function () {
         if (mediaSources.length > 1) {
             // Plusieurs versions - afficher le selecteur
             var versionSelect = view.querySelector('#versionSelect');
-            versionSelect.innerHTML = '<option value="">-- Choisir une version --</option>';
+            versionSelect.innerHTML = '<option value="">-- 请选择版本 --</option>';
 
             for (var v = 0; v < mediaSources.length; v++) {
                 var ms = mediaSources[v];
-                var versionLabel = ms.Name || ms.Path || ('Version ' + (v + 1));
+                var versionLabel = ms.Name || ms.Path || ('版本 ' + (v + 1));
                 // Extraire juste le nom du fichier
                 if (ms.Path) {
                     versionLabel = ms.Path.split(/[\\/]/).pop();
@@ -309,9 +390,7 @@ define([], function () {
                 var isText = s.IsTextSubtitleStream;
                 var isExternal = s.IsExternal || false;
                 var subPath = s.Path || '';
-                var label = '#' + s.Index + ' ';
-                label += s.Language ? s.Language.toUpperCase() : 'UND';
-                label += ' (' + (s.Codec || '?') + ')';
+                var label = '#' + s.Index + ' ' + getSubtitleDisplayLabel(s);
                 label += isExternal ? ' [EXT]' : ' [INT]';
                 if (!isText) label += ' [IMAGE]';
                 // Ajouter le nom du fichier pour les sous-titres externes
@@ -319,7 +398,7 @@ define([], function () {
                     var fileName = subPath.split(/[\\/]/).pop();
                     if (fileName) label += ' - ' + fileName;
                 }
-                subs.push({ index: s.Index, label: label, isText: isText, isExternal: isExternal, path: subPath });
+                subs.push({ index: s.Index, label: label, isText: isText, isExternal: isExternal, path: subPath, languageLabel: getSubtitleLanguageTag(s) });
             }
         }
 
@@ -336,6 +415,7 @@ define([], function () {
             o1.dataset.isText = sub.isText;
             o1.dataset.isExternal = sub.isExternal;
             o1.dataset.path = sub.path;
+            o1.dataset.languageLabel = sub.languageLabel;
             s1.appendChild(o1);
 
             var o2 = document.createElement('option');
@@ -344,6 +424,7 @@ define([], function () {
             o2.dataset.isText = sub.isText;
             o2.dataset.isExternal = sub.isExternal;
             o2.dataset.path = sub.path;
+            o2.dataset.languageLabel = sub.languageLabel;
             s2.appendChild(o2);
         }
 
@@ -354,7 +435,7 @@ define([], function () {
         optionsSection.style.display = 'block';
         mergeModeSection.style.display = 'block';
         mergeSection.style.display = 'block';
-        success(view, subs.length + ' sous-titres trouves');
+        success(view, '已找到 ' + subs.length + ' 条字幕');
 
         checkCloudStatus(view);
     }
@@ -365,7 +446,7 @@ define([], function () {
             return;
         }
 
-        log(view, 'Rechargement...');
+        log(view, '正在重新加载...');
         reloadCurrentMovie(view);
     }
 
@@ -389,9 +470,9 @@ define([], function () {
             }
             currentMovie = data;
             onMovieChange(view);
-            success(view, 'Sous-titres actualises!');
+            success(view, '字幕已刷新！');
         }).catch(function(e) {
-            error(view, 'Erreur rechargement: ' + (e.message || e));
+            error(view, '重新加载错误：' + (e.message || e));
         });
     }
 
@@ -454,15 +535,15 @@ define([], function () {
             .then(function(data) {
                 console.log('[SubMerger] Status:', data);
                 if (data.CloudApiAvailable) {
-                    cloudStatus.textContent = 'DoubleSub.io disponible';
+                    cloudStatus.textContent = 'DoubleSub.io 可用';
                     cloudStatus.className = 'status-box status-ok';
                 } else {
-                    cloudStatus.textContent = 'DoubleSub.io non disponible - utilisez la fusion locale';
+                    cloudStatus.textContent = 'DoubleSub.io 不可用 - 请使用本地合并';
                     cloudStatus.className = 'status-box status-warning';
                 }
             })
             .catch(function() {
-                cloudStatus.textContent = 'Impossible de verifier DoubleSub.io';
+                cloudStatus.textContent = '无法验证 DoubleSub.io';
                 cloudStatus.className = 'status-box status-error';
             });
     }
@@ -502,11 +583,11 @@ define([], function () {
         var result = view.querySelector('#result');
 
         if (!currentMovie || !v1 || !v2) {
-            error(view, 'Selectionnez 2 sous-titres');
+            error(view, '请选择 2 条字幕');
             return;
         }
         if (v1 === v2) {
-            error(view, 'Choisissez 2 sous-titres differents');
+            error(view, '请选择 2 条不同的字幕');
             return;
         }
 
@@ -530,18 +611,19 @@ define([], function () {
         if (useCloudApi) {
             doublesubApiKey = view.querySelector('#apiKey').value.trim();
             if (!doublesubApiKey) {
-                error(view, 'Cle API DoubleSub.io requise pour le mode cloud');
+                error(view, '云端模式需要 DoubleSub.io API 密钥');
                 return;
             }
             if (!doublesubApiKey.startsWith('dsub_')) {
-                error(view, 'Cle API invalide (doit commencer par dsub_)');
+                error(view, 'API 密钥无效（必须以 dsub_ 开头）');
                 return;
             }
             localStorage.setItem('doublesub_api_key', doublesubApiKey);
         }
 
-        var modeLabel = useCloudApi ? 'DoubleSub.io' : 'locale';
-        log(view, 'Fusion ' + modeLabel + ' en cours...');
+        var modeLabel = useCloudApi ? 'DoubleSub.io' : '本地';
+        log(view, modeLabel + ' 合并处理中...');
+        setMergeLoading(view, true);
 
         var apiClient = getApiClient();
         var embyApiKey = apiClient.accessToken();
@@ -550,6 +632,8 @@ define([], function () {
 
         // Utiliser le chemin de la version selectionnee si disponible
         var videoPath = (currentMediaSource && currentMediaSource.Path) ? currentMediaSource.Path : currentMovie.Path;
+        var primaryLabel = sel1.dataset.languageLabel || getSubtitleLanguageTag(sel1);
+        var secondaryLabel = sel2.dataset.languageLabel || getSubtitleLanguageTag(sel2);
         console.log('[SubMerger] Merge URL: ' + url);
         console.log('[SubMerger] VideoPath: ' + videoPath);
 
@@ -569,31 +653,35 @@ define([], function () {
                 Offset1Ms: offset1,
                 Offset2Ms: offset2,
                 UseCloudApi: useCloudApi,
-                DoubleSubApiKey: doublesubApiKey
+                DoubleSubApiKey: doublesubApiKey,
+                PrimaryLabel: primaryLabel,
+                SecondaryLabel: secondaryLabel
             })
         })
         .then(function (r) { return r.json(); })
         .then(function (data) {
             console.log('[SubMerger] Merge response:', data);
+            setMergeLoading(view, false);
             if (data.Success) {
                 var modeUsed = useCloudApi ? ' (via DoubleSub.io)' : ' (local)';
-                success(view, 'Fusion reussie! ' + data.CueCount + ' sous-titres' + modeUsed);
-                result.innerHTML = '<div class="status-box status-ok"><strong>' + data.Message + '</strong><br><small>' + data.OutputPath + '</small><br><em>Actualisation des metadonnees...</em></div>';
+                success(view, '合并成功！已生成 ' + data.CueCount + ' 条字幕' + modeUsed);
+                result.innerHTML = '<div class="status-box status-ok"><strong>' + data.Message + '</strong><br><small>' + data.OutputPath + '</small><br><em>正在刷新元数据...</em></div>';
 
                 // Rafraichir les metadonnees de l'element pour voir le nouveau sous-titre
                 refreshItemMetadata(view, currentMovie.Id).then(function() {
-                    result.innerHTML = '<div class="status-box status-ok"><strong>' + data.Message + '</strong><br><small>' + data.OutputPath + '</small><br><em>Sous-titre visible dans Emby!</em></div>';
+                    result.innerHTML = '<div class="status-box status-ok"><strong>' + data.Message + '</strong><br><small>' + data.OutputPath + '</small><br><em>字幕已在 Emby 中可见！</em></div>';
                     // Recharger les infos du film pour voir le nouveau sous-titre
                     reloadCurrentMovie(view);
                 });
             } else {
-                error(view, 'Erreur: ' + data.Error);
+                error(view, '错误：' + data.Error);
                 result.innerHTML = '<div class="status-box status-error">' + data.Error + '</div>';
             }
         })
         .catch(function (e) {
             console.error('[SubMerger] Merge error:', e);
-            error(view, 'Erreur: ' + e.message);
+            setMergeLoading(view, false);
+            error(view, '错误：' + e.message);
         });
     }
 
@@ -678,7 +766,7 @@ define([], function () {
                 });
             }
 
-            log(view, 'Pret - Selectionnez les filtres puis cliquez sur Charger');
+            log(view, '准备就绪 - 请选择筛选条件，然后点击“加载”');
         });
     };
 });

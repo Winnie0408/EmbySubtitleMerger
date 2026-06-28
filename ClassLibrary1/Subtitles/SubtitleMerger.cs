@@ -29,14 +29,17 @@ namespace EmbySubtitleMerger.Subtitles
         /// <summary>Tolérance en millisecondes pour considérer deux cues comme simultanés</summary>
         public int ToleranceMs { get; set; } = 700;
         
-        /// <summary>Couleur du sous-titre primaire (haut) - format ASS/HTML</summary>
+        /// <summary>Couleur du sous-titre primaire - format ASS/HTML</summary>
         public string? PrimaryColor { get; set; }
         
-        /// <summary>Couleur du sous-titre secondaire (bas)</summary>
+        /// <summary>Couleur du sous-titre secondaire</summary>
         public string? SecondaryColor { get; set; }
         
-        /// <summary>Ajouter le positionnement {\an8} pour le sous-titre du haut</summary>
+        /// <summary>将字幕定位到底部居中</summary>
         public bool UsePositioning { get; set; } = true;
+
+        /// <summary>副字幕字号百分比</summary>
+        public int SecondaryFontSizePercent { get; set; } = 80;
     }
     
     /// <summary>
@@ -264,12 +267,12 @@ namespace EmbySubtitleMerger.Subtitles
                 }
                 else
                 {
-                    // Juste le primaire avec positionnement
+                    // 仅保留主字幕，并定位到底部居中
                     var cue = new SubtitleCue
                     {
                         StartTime = pCue.StartTime,
                         EndTime = pCue.EndTime,
-                        Text = options.UsePositioning ? $"{{\\an8}}{pCue.Text}" : pCue.Text
+                        Text = options.UsePositioning ? $"{{\\an2}}{pCue.Text}" : pCue.Text
                     };
                     result.Add(cue);
                 }
@@ -285,7 +288,7 @@ namespace EmbySubtitleMerger.Subtitles
                     {
                         StartTime = sCue.StartTime,
                         EndTime = sCue.EndTime,
-                        Text = sCue.Text
+                        Text = options.UsePositioning ? $"{{\\an2}}{{\\fs{options.SecondaryFontSizePercent}}}{sCue.Text}" : sCue.Text
                     });
                 }
             }
@@ -318,9 +321,9 @@ namespace EmbySubtitleMerger.Subtitles
             {
                 var text = primary.Text.Trim();
                 
-                // Ajouter positionnement en haut
+                // 将整条字幕定位到底部居中
                 if (options.UsePositioning)
-                    sb.Append("{\\an8}");
+                    sb.Append("{\\an2}");
                 
                 // Ajouter couleur si spécifiée
                 if (!string.IsNullOrEmpty(options.PrimaryColor))
@@ -340,10 +343,16 @@ namespace EmbySubtitleMerger.Subtitles
                 sb.AppendLine();
             }
             
-            // Texte secondaire (en bas, position par défaut)
+            // 副字幕使用更小字号，保留在底部居中
             if (secondary != null && !string.IsNullOrWhiteSpace(secondary.Text))
             {
                 var text = secondary.Text.Trim();
+
+                if (options.UsePositioning)
+                    sb.Append("{\\an2}");
+
+                if (options.SecondaryFontSizePercent > 0)
+                    sb.Append($"{{\\fs{options.SecondaryFontSizePercent}}}");
                 
                 // Ajouter couleur si spécifiée
                 if (!string.IsNullOrEmpty(options.SecondaryColor))
