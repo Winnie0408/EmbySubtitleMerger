@@ -288,7 +288,8 @@ namespace EmbySubtitleMerger.Subtitles
                     {
                         StartTime = sCue.StartTime,
                         EndTime = sCue.EndTime,
-                        Text = options.UsePositioning ? $"{{\\an2}}{{\\fs{options.SecondaryFontSizePercent}}}{sCue.Text}" : sCue.Text
+                        // Text = options.UsePositioning ? $"{{\\an2}}{{\\fs{options.SecondaryFontSizePercent}}}{sCue.Text}" : sCue.Text
+                        Text = options.UsePositioning ? $"{{\\an2}}{sCue.Text}" : sCue.Text
                     });
                 }
             }
@@ -351,8 +352,8 @@ namespace EmbySubtitleMerger.Subtitles
                 if (options.UsePositioning)
                     sb.Append("{\\an2}");
 
-                if (options.SecondaryFontSizePercent > 0)
-                    sb.Append($"{{\\fs{options.SecondaryFontSizePercent}}}");
+                // if (options.SecondaryFontSizePercent > 0)
+                //     sb.Append($"{{\\fs{options.SecondaryFontSizePercent}}}");
                 
                 // Ajouter couleur si spécifiée
                 if (!string.IsNullOrEmpty(options.SecondaryColor))

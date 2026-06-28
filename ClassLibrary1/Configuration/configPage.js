@@ -91,22 +91,18 @@ define([], function () {
 
     function getSubtitleDisplayLabel(stream) {
         var language = stream.Language || stream.DisplayLanguage || 'und';
-        var codec = (stream.Codec || '?').toUpperCase();
         var title = (stream.Title || stream.DisplayTitle || '').trim();
+        var codec = (stream.Codec || '?').toUpperCase();
 
-        if (title) {
-            return title + ' (' + codec + ')';
-        }
+        var languageLabel = getLanguageDisplayName(language, title);
 
-        return getLanguageDisplayName(language, title) + ' (' + codec + ')';
+        return languageLabel + ' (' + codec + ')';
     }
 
     function getSubtitleLanguageTag(stream) {
         var language = stream.Language || stream.DisplayLanguage || 'und';
         var title = (stream.Title || stream.DisplayTitle || '').trim();
-        var codec = (stream.Codec || '').trim().toUpperCase();
-        var label = getLanguageDisplayName(language, title);
-        return codec ? label + ' (' + codec + ')' : label;
+        return getLanguageDisplayName(language, title);
     }
 
     function setMergeLoading(view, isLoading) {
@@ -119,6 +115,19 @@ define([], function () {
         var label = btnMerge.querySelector('.button-label');
         if (label) {
             label.textContent = isLoading ? '处理中...' : '合并字幕';
+        }
+    }
+
+    function setLoadLoading(view, isLoading) {
+        var btnLoad = view.querySelector('#btnLoad');
+        if (!btnLoad) return;
+
+        btnLoad.disabled = isLoading;
+        btnLoad.classList.toggle('is-loading', isLoading);
+
+        var label = btnLoad.querySelector('.button-label');
+        if (label) {
+            label.textContent = isLoading ? '加载中...' : '加载';
         }
     }
 
@@ -152,9 +161,11 @@ define([], function () {
 
     function loadMovies(view) {
         log(view, '媒体加载中...');
+        setLoadLoading(view, true);
 
         var apiClient = getApiClient();
         if (!apiClient) {
+            setLoadLoading(view, false);
             error(view, 'ApiClient non disponible');
             return;
         }
@@ -201,9 +212,11 @@ define([], function () {
             view.querySelector('#searchFilter').value = '';
 
             updateMoviesList(view);
+            setLoadLoading(view, false);
             success(view, '已加载 ' + allMovies.length + ' 个项目');
         }).catch(function (e) {
             console.error('[SubMerger] Error:', e);
+            setLoadLoading(view, false);
             error(view, '错误：' + (e.message || e));
         });
     }
@@ -237,10 +250,10 @@ define([], function () {
         var sel = view.querySelector('#moviesSelect');
         var countEl = view.querySelector('#itemCount');
 
-        sel.innerHTML = '';
+        sel.innerHTML = '<option value="" selected>-- 请选择 --</option>';
 
         if (filteredMovies.length === 0) {
-            sel.innerHTML = '<option value="">-- 无结果 --</option>';
+            sel.innerHTML = '<option value="" selected>-- 无结果 --</option>';
             countEl.textContent = '0 项';
             return;
         }
@@ -252,6 +265,9 @@ define([], function () {
             opt.textContent = getItemLabel(m);
             sel.appendChild(opt);
         }
+
+        sel.value = '';
+        sel.selectedIndex = 0;
 
         countEl.textContent = '已显示 ' + filteredMovies.length + ' 项' +
             (filteredMovies.length !== allMovies.length ? ' / 共 ' + allMovies.length + ' 项' : '');

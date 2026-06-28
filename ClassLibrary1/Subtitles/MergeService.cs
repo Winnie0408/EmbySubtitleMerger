@@ -608,10 +608,10 @@ namespace EmbySubtitleMerger.Subtitles
 
             if (!string.IsNullOrWhiteSpace(subtitleTitle))
             {
-                return $"{subtitleTitle} ({codecLabel})";
+                return $"{languageLabel} ({codecLabel})";
             }
 
-            return $"{languageLabel} ({codecLabel})";
+            return languageLabel;
         }
 
         private static string GetLanguageDisplayName(string? language, string? title)
