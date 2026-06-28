@@ -143,7 +143,7 @@ namespace EmbySubtitleMerger.Subtitles
             {
                 FfmpegAvailable = ffmpegAvailable,
                 FfmpegVersion = ffmpegVersion,
-                PluginVersion = "8.9.0",
+                PluginVersion = "8.9.2-cn",
                 CloudApiAvailable = cloudApiAvailable,
                 CloudApiUrl = DoubleSubApiClient.DefaultApiUrl
             };

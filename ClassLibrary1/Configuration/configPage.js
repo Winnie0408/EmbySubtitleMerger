@@ -1,7 +1,7 @@
 define([], function () {
     'use strict';
 
-    console.log('[SubMerger] Module loaded v8.9.0');
+    console.log('[SubMerger] Module loaded v8.9.2-cn');
 
     var allMovies = [];      // Tous les medias charges
     var filteredMovies = []; // Medias filtres
@@ -702,7 +702,7 @@ define([], function () {
     }
 
     return function (view) {
-        console.log('[SubMerger] Controller init v8.9.0');
+        console.log('[SubMerger] Controller init v8.9.2-cn');
 
         view.addEventListener('viewshow', function () {
             console.log('[SubMerger] viewshow event');

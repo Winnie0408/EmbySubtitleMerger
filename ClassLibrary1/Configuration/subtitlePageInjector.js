@@ -5,7 +5,7 @@
 (function() {
     'use strict';
 
-    console.log('[SubMerger] UI Injector loaded v8.9.0');
+    console.log('[SubMerger] UI Injector loaded v8.9.2-cn');
 
     var INJECTOR_ID = 'subtitleMergerSection';
     var currentItemId = null;
