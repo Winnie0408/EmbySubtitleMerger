@@ -404,8 +404,8 @@ define([], function () {
 
         var s1 = view.querySelector('#sub1');
         var s2 = view.querySelector('#sub2');
-        s1.innerHTML = '<option value="">-- Choisir --</option>';
-        s2.innerHTML = '<option value="">-- Choisir --</option>';
+        s1.innerHTML = '<option value="">-- 请选择 --</option>';
+        s2.innerHTML = '<option value="">-- 请选择 --</option>';
 
         for (var j = 0; j < subs.length; j++) {
             var sub = subs[j];

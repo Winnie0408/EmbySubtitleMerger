@@ -544,7 +544,7 @@ namespace EmbySubtitleMerger.Subtitles
                 return Task.FromResult(new MergeSubtitlesResponse
                 {
                     Success = true,
-                    Message = $"Fusion locale réussie! {merged.Count} sous-titres créés.",
+                    Message = $"本地合并字幕成功！共生成{merged.Count}条字幕",
                     OutputPath = outputPath,
                     CueCount = merged.Count
                 });
@@ -554,7 +554,7 @@ namespace EmbySubtitleMerger.Subtitles
                 return Task.FromResult(new MergeSubtitlesResponse
                 {
                     Success = false,
-                    Error = $"Erreur fusion locale: {ex.Message}"
+                    Message = $"本地合并字幕失败！{ex.Message}"
                 });
             }
         }
@@ -777,7 +777,7 @@ namespace EmbySubtitleMerger.Subtitles
             <div class='grid'>
                 <div>
                     <label>Sous-titre 1 (HAUT)</label>
-                    <select id='sub1'><option value=''>-- Choisir --</option>");
+                    <select id='sub1'><option value=''>-- 请选择 --</option>");
 
                 foreach (var s in subtitles)
                 {
@@ -791,7 +791,7 @@ namespace EmbySubtitleMerger.Subtitles
                 </div>
                 <div>
                     <label>Sous-titre 2 (BAS)</label>
-                    <select id='sub2'><option value=''>-- Choisir --</option>");
+                    <select id='sub2'><option value=''>-- 请选择 --</option>");
 
                 foreach (var s in subtitles)
                 {

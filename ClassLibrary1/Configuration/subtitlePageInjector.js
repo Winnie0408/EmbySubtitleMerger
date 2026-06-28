@@ -140,7 +140,7 @@
             html += '<div>';
             html += '<label style="color: #9fb0c2; display: block; margin-bottom: 5px;">Sous-titre 1 (HAUT)</label>';
             html += '<select id="mergeSub1" style="width: 100%; padding: 8px; background: rgba(0,0,0,0.3); border: 1px solid #444; border-radius: 5px; color: #e6eaf0;">';
-            html += '<option value="">-- Choisir --</option>';
+            html += '<option value="">-- 请选择 --</option>';
             for (var i = 0; i < subtitles.length; i++) {
                 var s = subtitles[i];
                 var label = '#' + s.index + ' ' + s.language.toUpperCase() + ' (' + s.codec + ')';
@@ -154,7 +154,7 @@
             html += '<div>';
             html += '<label style="color: #9fb0c2; display: block; margin-bottom: 5px;">Sous-titre 2 (BAS)</label>';
             html += '<select id="mergeSub2" style="width: 100%; padding: 8px; background: rgba(0,0,0,0.3); border: 1px solid #444; border-radius: 5px; color: #e6eaf0;">';
-            html += '<option value="">-- Choisir --</option>';
+            html += '<option value="">-- 请选择 --</option>';
             for (var j = 0; j < subtitles.length; j++) {
                 var s2 = subtitles[j];
                 var label2 = '#' + s2.index + ' ' + s2.language.toUpperCase() + ' (' + s2.codec + ')';
@@ -341,7 +341,7 @@
         var val2 = sub2.value;
 
         // Regenerer les options
-        var html = '<option value="">-- Choisir --</option>';
+        var html = '<option value="">-- 请选择 --</option>';
         for (var i = 0; i < subtitles.length; i++) {
             var s = subtitles[i];
             var label = '#' + s.index + ' ' + s.language.toUpperCase() + ' (' + s.codec + ')';
