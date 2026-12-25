@@ -72,5 +72,28 @@ namespace EmbySubtitleMerger
         public string DefaultLanguage1 { get; set; } = "en";
         public string DefaultLanguage2 { get; set; } = "fr";
         public string OutputFormat { get; set; } = "srt";
+
+        public const string DefaultNormalizeLanguages = "en,fr,ru";
+
+        /// <summary>
+        /// Langues converties par la tâche planifiée de normalisation : celles de la dernière
+        /// normalisation de toutes les médiathèques lancée depuis la page.
+        /// </summary>
+        public string NormalizeLanguages { get; set; } = DefaultNormalizeLanguages;
+
+        /// <summary>Clé API Anthropic utilisée pour la traduction quand la page n'en fournit pas</summary>
+        public string AnthropicApiKey { get; set; } = string.Empty;
+
+        /// <summary>Langue cible utilisée quand la requête n'en précise pas</summary>
+        public string DefaultTargetLanguage { get; set; } = "fr";
+
+        /// <summary>Moteur de traduction utilisé quand la requête n'en précise pas : "google" ou "claude"</summary>
+        public string TranslationEngine { get; set; } = Subtitles.TranslationEngines.Google;
+
+        /// <summary>Modèle Claude utilisé pour la traduction</summary>
+        public string TranslationModel { get; set; } = Subtitles.ClaudeTranslationClient.DefaultModel;
+
+        /// <summary>Nombre de répliques envoyées par appel API</summary>
+        public int TranslationBatchSize { get; set; } = Subtitles.SubtitleTranslator.DefaultBatchSize;
     }
 }
