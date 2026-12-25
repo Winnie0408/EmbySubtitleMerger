@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Subtitle Merger</title>
+    <title>字幕合并器</title>
 </head>
 <body>
     <div id="subtitleMergerConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
@@ -10,56 +10,48 @@
          data-controller="configurationpage?name=subtitlemerger.js">
         <div data-role="content">
             <div class="content-primary">
-                <h1>字幕合并器 <span style="font-size:0.5em; color:#888;">v8.9.2-cn</span></h1>
+                <h1>字幕合并器 <span style="font-size:0.5em; color:#888;">v9.16.0-cn</span></h1>
 
                 <style>
                     .merger-card { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 15px; margin-bottom: 15px; }
                     .merger-card h3 { color: #00a4dc; margin: 0 0 10px 0; font-size: 1.1em; }
+                    .merger-help { color: inherit; opacity: 0.75; font-size: 0.85em; margin: 0 0 12px 0; }
+                    .merger-field-label { color: inherit; opacity: 0.75; font-size: 0.9em; display: block; margin-bottom: 5px; }
+                    .merger-text-input { width: 100%; padding: 8px; border: 1px solid #444; border-radius: 5px; background: rgba(0,0,0,0.3); color: inherit; box-sizing: border-box; }
+                    .merger-check { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: inherit; cursor: pointer; }
+                    .merger-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 15px; }
+                    .merger-result { margin-top: 12px; }
                     .status-box { padding: 10px; border-radius: 5px; margin-bottom: 15px; }
                     .status-ok { background: rgba(76,175,80,0.2); border-left: 3px solid #4CAF50; }
                     .status-error { background: rgba(244,67,54,0.2); border-left: 3px solid #f44336; }
                     .status-warning { background: rgba(255,152,0,0.2); border-left: 3px solid #ff9800; }
                     .status-info { background: rgba(33,150,243,0.2); border-left: 3px solid #2196F3; }
-                    .merge-mode-toggle { display: flex; gap: 10px; margin-top: 10px; }
-                    .merge-mode-btn { flex: 1; padding: 12px; border: 2px solid #444; border-radius: 8px; background: rgba(0,0,0,0.3); cursor: pointer; text-align: center; transition: all 0.2s; }
-                    .merge-mode-btn:hover { border-color: #666; }
-                    .merge-mode-btn.active { border-color: #00a4dc; background: rgba(0,164,220,0.2); }
-                    .merge-mode-btn .mode-title { font-weight: bold; color: #e6eaf0; display: block; margin-bottom: 5px; }
-                    .merge-mode-btn .mode-desc { font-size: 0.85em; color: #9fb0c2; }
-                    .cloud-badge { background: #00a4dc; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7em; margin-left: 5px; }
+                    .ai-badge { background: #8e5cd9; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7em; margin-left: 5px; }
                     .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
                     .option-group { display: flex; flex-direction: column; gap: 5px; }
-                    .option-group label { color: #9fb0c2; font-size: 0.9em; }
-                    .option-group select, .option-group input[type="number"] { width: 100%; padding: 8px; border: 1px solid #444; border-radius: 5px; background: rgba(0,0,0,0.3); color: #e6eaf0; }
-                    .merge-action { display: inline-flex; align-items: center; gap: 8px; }
-                    .load-action { display: inline-flex; align-items: center; gap: 8px; }
-                    .button-spinner {
-                        display: none;
-                        width: 14px;
-                        height: 14px;
-                        border: 2px solid rgba(255,255,255,0.35);
-                        border-top-color: #ffffff;
-                        border-radius: 50%;
-                        animation: subMergerSpin 0.8s linear infinite;
-                    }
-                    .button-submit.is-loading .button-spinner { display: inline-block; }
-                    .button-submit.is-loading { opacity: 0.9; cursor: progress; }
-                    @keyframes subMergerSpin {
-                        from { transform: rotate(0deg); }
-                        to { transform: rotate(360deg); }
-                    }
+                    .option-group label { color: inherit; opacity: 0.75; font-size: 0.9em; }
+                    .option-group select, .option-group input[type="number"] { width: 100%; padding: 8px; border: 1px solid #444; border-radius: 5px; background: rgba(0,0,0,0.3); color: inherit; }
+                    .progress-track { width: 100%; height: 10px; background: rgba(0,0,0,0.4); border-radius: 5px; overflow: hidden; margin-top: 10px; }
+                    .progress-fill { height: 100%; width: 0%; background: #00a4dc; transition: width 0.4s ease; }
+                    .progress-fill.indeterminate { width: 35%; transition: none; animation: merger-slide 1.3s ease-in-out infinite; }
+                    @keyframes merger-slide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
+                    .progress-label { color: inherit; opacity: 0.75; font-size: 0.85em; margin-top: 8px; display: block; }
+                    .merger-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 5px 0 15px 0; border-bottom: 2px solid rgba(128,128,128,0.4); }
+                    .merger-tab { padding: 10px 18px; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; color: inherit; opacity: 0.65; font-size: 1em; cursor: pointer; }
+                    .merger-tab:hover { opacity: 0.9; }
+                    .merger-tab.active { opacity: 1; border-bottom-color: #00a4dc; font-weight: bold; }
+                    .tab-panel { display: none; }
+                    .tab-panel.active { display: block; }
+                    .merger-advanced { margin-top: 15px; }
+                    .merger-advanced > summary { cursor: pointer; color: #00a4dc; padding: 6px 0; }
+                    .merger-advanced[open] > summary { margin-bottom: 10px; }
+                    @media (max-width: 700px) { .options-grid { grid-template-columns: 1fr; } }
                 </style>
 
-                <!-- Info Section -->
-                <div id="movieInfo" class="status-box status-warning">请先点击“加载媒体”</div>
-
-                <!-- Step 1: Load Movies -->
+                <!-- Media selection shared by merge, translation, and normalization -->
                 <div class="merger-card">
-                    <h3>1. 加载媒体</h3>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                        <button id="btnLoad" type="button" is="emby-button" class="raised button-submit">
-                            <span class="load-action"><span class="button-spinner" aria-hidden="true"></span><span class="button-label">加载</span></span>
-                        </button>
+                    <h3>选择电影或剧集</h3>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
                         <select id="libraryFilter" is="emby-select" style="min-width:150px;">
                             <option value="">全部媒体库</option>
                         </select>
@@ -68,123 +60,422 @@
                             <option value="Movie">仅电影</option>
                             <option value="Episode">仅剧集</option>
                         </select>
+                        <button id="btnLoad" type="button" is="emby-button" class="raised button-submit">
+                            <span>加载列表</span>
+                        </button>
                     </div>
-                </div>
 
-                <!-- Step 2: Select Movie -->
-                <div class="merger-card">
-                    <h3>2. 选择电影或剧集</h3>
-                    <input type="text" id="searchFilter" placeholder="搜索..." style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #444; border-radius:5px; background:rgba(0,0,0,0.3); color:#e6eaf0;">
+                    <input type="text" id="searchFilter" class="merger-text-input" placeholder="搜索列表..." style="padding:10px; margin-bottom:10px;">
                     <select id="moviesSelect" is="emby-select" style="width:100%; max-height:250px; overflow-y:auto; font-size:14px;">
-                        <option value="">-- 请先加载 --</option>
+                        <option value="">-- 请先点击“加载列表” --</option>
                     </select>
                     <div id="itemCount" style="margin-top:8px; color:#888; font-size:0.85em;"></div>
-                </div>
 
-                <!-- Step 2b: Select Version (if multiple) -->
-                <div id="versionSection" class="merger-card" style="display:none;">
-                    <h3>2b. 选择版本</h3>
-                    <p style="color:#ff9800; font-size:0.85em; margin:0 0 10px 0;">
-                        该项目有多个版本，请选择要使用的版本：
-                    </p>
-                    <select id="versionSelect" is="emby-select" style="width:100%;">
-                        <option value="">-- 请选择 --</option>
-                    </select>
-                </div>
-
-                <!-- Step 3: Subtitles -->
-                <div id="subtitlesSection" class="merger-card" style="display:none;">
-                    <h3 style="display:flex; justify-content:space-between; align-items:center;">
-                        3. 字幕
-                        <button id="btnRefresh" type="button" is="emby-button" class="raised" style="padding:5px 10px; font-size:0.8em;">
-                            重新加载
-                        </button>
-                    </h3>
-                    <p style="color:#9fb0c2; font-size:0.85em; margin:0 0 10px 0;">
-                        <strong>提示：</strong>如果您新增或删除了字幕，请先到 <em>媒体库 &gt; 刷新文件</em>，然后再点击“重新加载”。
-                    </p>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-                        <div>
-                            <label style="color:#9fb0c2;">字幕 1（上）</label>
-                            <select id="sub1" is="emby-select" style="width:100%;"><option value="">--</option></select>
-                        </div>
-                        <div>
-                            <label style="color:#9fb0c2;">字幕 2（下）</label>
-                            <select id="sub2" is="emby-select" style="width:100%;"><option value="">--</option></select>
-                        </div>
+                    <div id="versionSection" style="display:none; margin-top:12px;">
+                        <label class="merger-field-label" style="color:#ff9800;">此媒体有多个版本，请选择要使用的版本：</label>
+                        <select id="versionSelect" is="emby-select" style="width:100%;">
+                            <option value="">-- 请选择 --</option>
+                        </select>
                     </div>
-                    <div id="imageWarning" class="status-box status-warning" style="display:none; margin-top:15px;">
-                        <strong>注意：</strong>您选择了一个图像字幕（bitmap）。<br>
-                        系统会尝试提取，但可能失败。如果无法成功，请先使用
-                        <a href="https://github.com/SubtitleEdit/subtitleedit" target="_blank" style="color:#00a4dc;">SubtitleEdit</a>
-                        通过 OCR 将字幕转换为 SRT。
-                    </div>
+
+                    <div id="movieInfo" class="status-box status-info" style="margin:12px 0 0 0;">请选择媒体库，然后点击“加载列表”。</div>
                 </div>
 
-                <!-- Step 4: Options -->
-                <div id="optionsSection" class="merger-card" style="display:none;">
-                    <h3>4. 合并选项</h3>
-                    <div class="options-grid">
-                        <div class="option-group">
-                            <label for="mergeMode">合并模式：</label>
-                            <select id="mergeMode" is="emby-select">
-                                <option value="all">全部字幕：将两个文件完全合并</option>
-                                <option value="overlapping">仅重叠部分：仅保留时间戳重叠的字幕</option>
-                                <option value="primary">优先语言 1：使用语言 1，用语言 2填补空白</option>
+                <div class="merger-tabs">
+                    <button type="button" class="merger-tab active" data-tab="merge">合并</button>
+                    <button type="button" class="merger-tab" data-tab="translate">翻译</button>
+                    <button type="button" class="merger-tab" data-tab="normalize">规范化</button>
+                    <button type="button" class="merger-tab" data-tab="tools">维护</button>
+                </div>
+
+                <!-- Merge tab -->
+                <div class="tab-panel active" data-panel="merge">
+                    <div id="mergeHint" class="status-box status-info">请先在上方选择电影或剧集，字幕会显示在这里。</div>
+
+                    <div id="mergeContent" class="merger-card" style="display:none;">
+                        <h3 style="display:flex; justify-content:space-between; align-items:center;">
+                            将两条字幕合并为双语字幕
+                            <button id="btnRefresh" type="button" is="emby-button" class="raised" style="padding:5px 10px; font-size:0.8em;">
+                                重新加载字幕
+                            </button>
+                        </h3>
+
+                        <div class="options-grid">
+                            <div>
+                                <label class="merger-field-label">字幕 1（语言 1）</label>
+                                <select id="sub1" is="emby-select" style="width:100%;"><option value="">-- 请选择 --</option></select>
+                            </div>
+                            <div>
+                                <label class="merger-field-label">字幕 2（语言 2）</label>
+                                <select id="sub2" is="emby-select" style="width:100%;"><option value="">-- 请选择 --</option></select>
+                            </div>
+                        </div>
+                        <p class="merger-help" style="margin:10px 0 0 0;">
+                            <strong>[OK]</strong> 可直接使用 &nbsp; <strong>[!]</strong> 有限制，但可尝试 &nbsp; <strong>[X]</strong> 不可使用。
+                            新增或删除字幕后，请先在 Emby 中扫描媒体库，再点击“重新加载字幕”。
+                        </p>
+                        <div id="trackWarning" class="status-box status-warning" style="display:none; margin:15px 0 0 0;"></div>
+                        <div id="imageWarning" class="status-box status-warning" style="display:none; margin:15px 0 0 0;">
+                            <strong>注意：</strong>您选择了图像字幕（位图）。<br>
+                            系统会尝试提取，但可能失败。如果提取失败，请先使用
+                            <a href="https://github.com/SubtitleEdit/subtitleedit" target="_blank" style="color:#00a4dc;">SubtitleEdit</a>
+                            通过 OCR 将字幕转换为 SRT。
+                        </div>
+
+                        <div class="option-group" style="margin-top:15px;">
+                            <label for="layout">字幕显示位置：</label>
+                            <select id="layout" is="emby-select">
+                                <option value="stacked" selected>底部上下排列（兼容所有设备）</option>
+                                <option value="topbottom">语言 1 在上，语言 2 在下</option>
                             </select>
                         </div>
-                        <div class="option-group">
-                            <label for="tolerance">容差（毫秒）：</label>
-                            <input type="number" id="tolerance" value="700" min="0" max="5000" step="100">
+
+                        <details class="merger-advanced">
+                            <summary>高级选项（大多数情况下使用默认值即可）</summary>
+                            <div class="options-grid">
+                                <div class="option-group">
+                                    <label for="mergeMode">保留字幕：</label>
+                                    <select id="mergeMode" is="emby-select">
+                                        <option value="all">保留两种语言的全部字幕</option>
+                                        <option value="overlapping">仅保留两种语言时间重叠的字幕</option>
+                                        <option value="primary">保留语言 1 全部字幕，语言 2 用于对应或填补空白</option>
+                                    </select>
+                                </div>
+                                <div class="option-group">
+                                    <label for="tolerance">同步容差（毫秒）：</label>
+                                    <input type="number" id="tolerance" value="700" min="0" max="5000" step="100">
+                                </div>
+                                <div class="option-group">
+                                    <label for="offset1">字幕 1 偏移（毫秒）：</label>
+                                    <input type="number" id="offset1" value="0" step="100">
+                                </div>
+                                <div class="option-group">
+                                    <label for="offset2">字幕 2 偏移（毫秒）：</label>
+                                    <input type="number" id="offset2" value="0" step="100">
+                                </div>
+                            </div>
+                        </details>
+
+                        <label class="merger-check">
+                            <input type="checkbox" id="mergeDefault">
+                            <span>将双语字幕设为默认：Emby 会根据字幕设置在播放时自动选择</span>
+                        </label>
+
+                        <div class="merger-actions">
+                            <button id="btnMerge" type="button" is="emby-button" class="raised button-submit">
+                                <span>合并字幕</span>
+                            </button>
                         </div>
-                        <div class="option-group">
-                            <label for="offset1">字幕 1 偏移（毫秒）：</label>
-                            <input type="number" id="offset1" value="0" step="100">
+
+                        <div id="mergeProgress" style="display:none;">
+                            <div class="progress-track">
+                                <div class="progress-fill indeterminate"></div>
+                            </div>
+                            <span id="mergeProgressLabel" class="progress-label">正在合并...</span>
+                            <div class="merger-actions" style="margin-top:10px;">
+                                <button id="btnMergeCancel" type="button" is="emby-button" class="raised">
+                                    <span>取消</span>
+                                </button>
+                            </div>
                         </div>
-                        <div class="option-group">
-                            <label for="offset2">字幕 2 偏移（毫秒）：</label>
-                            <input type="number" id="offset2" value="0" step="100">
-                        </div>
+
+                        <div id="result" class="merger-result"></div>
                     </div>
                 </div>
 
-                <!-- Step 5: Merge Mode -->
-                <div id="mergeModeSection" class="merger-card" style="display:none;">
-                    <h3>5. 合并来源</h3>
-                    <div class="merge-mode-toggle">
-                        <div id="modeLocal" class="merge-mode-btn active" data-mode="local">
-                            <span class="mode-title">本地合并</span>
-                            <span class="mode-desc">快速，处理在 Emby 服务器上完成</span>
-                        </div>
-                        <div id="modeCloud" class="merge-mode-btn" data-mode="cloud">
-                            <span class="mode-title">DoubleSub.io <span class="cloud-badge">云端</span></span>
-                            <span class="mode-desc">云端 API（需要密钥）</span>
-                        </div>
-                    </div>
-                    <div id="apiKeySection" style="margin-top:15px; display:none;">
-                        <div class="option-group">
-                            <label for="apiKey">DoubleSub.io API 密钥：</label>
-                            <input type="text" id="apiKey" placeholder="dsub_xxxxxxxxxxxxxxxx" style="width:100%; padding:8px; border:1px solid #444; border-radius:5px; background:rgba(0,0,0,0.3); color:#e6eaf0; font-family:monospace;">
-                        </div>
-                        <p style="color:#9fb0c2; font-size:0.8em; margin-top:8px;">
-                            请在 <a href="https://doublesub.io/api/v1/docs" target="_blank" style="color:#00a4dc;">doublesub.io/api/v1/docs</a> 获取免费密钥（每日 50 次合并）
+                <!-- Translate tab -->
+                <div class="tab-panel" data-panel="translate">
+                    <div id="translateHint" class="status-box status-info">请先在上方选择电影或剧集，字幕会显示在这里。</div>
+
+                    <div id="translateContent" class="merger-card" style="display:none;">
+                        <h3>翻译字幕 <span class="ai-badge">AI</span></h3>
+                        <p class="merger-help">
+                            使用 Claude API（付费）完整翻译一条字幕轨道，时间轴保持不变。
+                            一部电影需要几分钟；您可以离开页面，稍后再返回。
                         </p>
-                    </div>
-                    <div id="cloudStatus" class="status-box status-info" style="margin-top:10px; display:none;">
-                        正在验证 DoubleSub.io...
+
+                        <label class="merger-field-label">要翻译的字幕</label>
+                        <select id="translateSource" is="emby-select" style="width:100%;"><option value="">-- 请选择 --</option></select>
+                        <div id="translateSourceWarning" class="status-box status-warning" style="display:none; margin:15px 0 0 0;"></div>
+
+                        <div class="options-grid" style="margin-top:15px;">
+                            <div class="option-group">
+                                <label for="targetLanguage">目标语言：</label>
+                                <select id="targetLanguage" is="emby-select">
+                                    <option value="fr">法语</option>
+                                    <option value="en">英语</option>
+                                    <option value="es">西班牙语</option>
+                                    <option value="de">德语</option>
+                                    <option value="it">意大利语</option>
+                                    <option value="pt">葡萄牙语</option>
+                                    <option value="nl">荷兰语</option>
+                                    <option value="pl">波兰语</option>
+                                    <option value="ru">俄语</option>
+                                    <option value="ja">日语</option>
+                                    <option value="ko">韩语</option>
+                                    <option value="zh">简体中文</option>
+                                    <option value="ar">阿拉伯语</option>
+                                    <option value="tr">土耳其语</option>
+                                    <option value="sv">瑞典语</option>
+                                    <option value="da">丹麦语</option>
+                                    <option value="no">挪威语</option>
+                                    <option value="fi">芬兰语</option>
+                                    <option value="cs">捷克语</option>
+                                    <option value="el">希腊语</option>
+                                    <option value="he">希伯来语</option>
+                                    <option value="hi">印地语</option>
+                                    <option value="uk">乌克兰语</option>
+                                    <option value="ro">罗马尼亚语</option>
+                                    <option value="hu">匈牙利语</option>
+                                    <option value="th">泰语</option>
+                                    <option value="vi">越南语</option>
+                                    <option value="id">印度尼西亚语</option>
+                                </select>
+                            </div>
+                            <div class="option-group">
+                                <label for="translateEngine">翻译引擎：</label>
+                                <select id="translateEngine" is="emby-select">
+                                    <option value="google">Google 翻译（免费，无需密钥）</option>
+                                    <option value="claude">Claude（付费，质量更高）</option>
+                                </select>
+                            </div>
+                            <div class="option-group" id="anthropicKeyGroup" style="display:none;">
+                                <label for="anthropicApiKey">Anthropic API 密钥（保存在服务器上）：</label>
+                                <input type="password" id="anthropicApiKey" class="merger-text-input" placeholder="sk-ant-..." style="font-family:monospace;">
+                            </div>
+                        </div>
+                        <p id="engineHelpGoogle" class="merger-help" style="margin-top:8px;">
+                            免费，无需账号。逐句翻译，不包含电影上下文：基本可读，但不如 Claude 自然，斜体格式会丢失。
+                            这是非官方 Google 服务，连续翻译多部电影后可能会拒绝请求。
+                        </p>
+                        <p id="engineHelpClaude" class="merger-help" style="margin-top:8px; display:none;">
+                            按使用量付费（每部电影约几毛钱），可结合上下文和语气进行翻译。
+                            请在 <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:#00a4dc;">console.anthropic.com</a> 获取密钥。
+                        </p>
+
+                        <label class="merger-check" style="margin-top:12px;">
+                            <input type="checkbox" id="translateThenMerge" checked>
+                            <span>同时生成双语字幕：译文作为语言 1，原字幕作为语言 2（使用“合并”选项卡中的布局和设置）</span>
+                        </label>
+                        <label class="merger-check">
+                            <input type="checkbox" id="translateOverwrite">
+                            <span>替换该语言的现有字幕（如果存在；否则将拒绝翻译）</span>
+                        </label>
+
+                        <div class="merger-actions">
+                            <button id="btnTranslate" type="button" is="emby-button" class="raised button-submit">
+                                <span>翻译</span>
+                            </button>
+                            <button id="btnCancelTranslate" type="button" is="emby-button" class="raised" style="display:none;">
+                                <span>取消</span>
+                            </button>
+                        </div>
+
+                        <div id="translateProgress" style="display:none;">
+                            <div class="progress-track">
+                                <div id="translateProgressBar" class="progress-fill"></div>
+                            </div>
+                            <span id="translateProgressLabel" class="progress-label">准备中...</span>
+                        </div>
+
+                        <div id="translateResult" class="merger-result"></div>
                     </div>
                 </div>
 
-                <!-- Step 6: Merge -->
-                <div id="mergeSection" class="merger-card" style="display:none;">
-                    <h3>6. 合并</h3>
-                    <button id="btnMerge" type="button" is="emby-button" class="raised button-submit">
-                        <span class="merge-action"><span class="button-spinner" aria-hidden="true"></span><span class="button-label">合并字幕</span></span>
-                    </button>
+                <!-- Normalize tab: convert ASS/SSA subtitles to SRT -->
+                <div class="tab-panel" data-panel="normalize">
+                    <div class="merger-card">
+                        <h3>规范化字幕</h3>
+                        <p class="merger-help">
+                            大多数电视和移动应用无法显示 ASS/SSA 字幕。
+                            此工具会将其转换为视频旁边的 <em>.srt</em> 文件，并在播放器中标记为“已为 Emby 规范化”。
+                            如果视频中已有相同语言的文本字幕轨道，则不会转换。视频画面和音频不会被重写。
+                            <br>如需自动执行（例如每晚运行），请在 Emby 的<em>计划任务</em>中找到
+                            <em>字幕合并器</em>并添加触发器。任务会沿用您上次为所有媒体库设置的规范化语言。
+                        </p>
+
+                        <div id="normalizeTools" class="status-box status-warning" style="display:none;"></div>
+
+                        <div class="options-grid">
+                            <div class="option-group">
+                                <label for="normalizeScope">范围：</label>
+                                <select id="normalizeScope" is="emby-select">
+                                    <option value="item">当前选择的电影或剧集</option>
+                                    <option value="all">所有媒体库</option>
+                                </select>
+                            </div>
+                            <div class="option-group">
+                                <label for="normalizeLanguages">要转换的语言（代码以逗号分隔）：</label>
+                                <input type="text" id="normalizeLanguages" class="merger-text-input" value="en, fr, ru">
+                            </div>
+                        </div>
+
+                        <label class="merger-check" style="margin-top:12px;">
+                            <input type="checkbox" id="normalizeOverwrite">
+                            <span>重新生成已存在的 .srt 文件</span>
+                        </label>
+
+                        <div class="merger-actions">
+                            <button id="btnNormalizePreview" type="button" is="emby-button" class="raised">
+                                <span>预览（不做修改）</span>
+                            </button>
+                            <button id="btnNormalizeApply" type="button" is="emby-button" class="raised button-submit" style="display:none;">
+                                <span>规范化</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="merger-card">
+                        <h3>清理多余的生成字幕</h3>
+                        <p class="merger-help">
+                            删除规范化或合并生成的 <em>.srt</em> 文件，以缩短 Emby 中的字幕列表。
+                            范围为上方所选范围。原始 .srt（包括已添加备注的文件）不会被删除；
+                            双语字幕仅在勾选对应选项时删除。删除不可撤销：规范化字幕可重新生成，双语字幕可重新合并。
+                        </p>
+                        <label class="merger-check">
+                            <input type="checkbox" checked disabled>
+                            <span>视频内置文本字幕的副本（Emby 中始终会重复显示）</span>
+                        </label>
+                        <label class="merger-check">
+                            <input type="checkbox" id="cleanupConversions">
+                            <span>同时删除从视频轨道提取的其他 .srt：ASS/SSA 转换文件和旧脚本生成的文件（如果某种语言只有 ASS 字幕，不支持 ASS 的设备将无法显示）</span>
+                        </label>
+                        <label class="merger-check">
+                            <input type="checkbox" id="cleanupBilingual">
+                            <span>同时删除双语字幕：合并生成的文件，以及其他工具生成的 <em>Film.dual.….srt</em> 文件（需要重新合并才能恢复）</span>
+                        </label>
+                        <label class="merger-check">
+                            <input type="checkbox" id="cleanupNote">
+                            <span>同时移除“已为 Emby 规范化”备注：修改 .mkv 字幕轨道标题（仅修改 .mkv 文件头，不影响画面和音频）以及重命名过的原始 .srt 文件名。不会删除文件。</span>
+                        </label>
+                        <div class="merger-actions">
+                            <button id="btnCleanupPreview" type="button" is="emby-button" class="raised">
+                                <span>预览（不删除文件）</span>
+                            </button>
+                            <button id="btnCleanupApply" type="button" is="emby-button" class="raised button-submit" style="display:none;">
+                                <span>执行清理</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progress shared by normalization and cleanup -->
+                    <div id="normalizeProgress" class="merger-card" style="display:none;">
+                        <div class="progress-track" style="margin-top:0;">
+                            <div id="normalizeProgressBar" class="progress-fill"></div>
+                        </div>
+                        <span id="normalizeProgressLabel" class="progress-label">准备中...</span>
+                        <div class="merger-actions" style="margin-top:10px;">
+                            <button id="btnNormalizeCancel" type="button" is="emby-button" class="raised">
+                                <span>取消</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="normalizeResult" class="merger-result"></div>
                 </div>
 
-                <!-- Result -->
-                <div id="result"></div>
+                <!-- Maintenance tab: operations across media libraries -->
+                <div class="tab-panel" data-panel="tools">
+                    <div class="merger-card">
+                        <h3>批量创建双语字幕</h3>
+                        <p class="merger-help">
+                            为包含两种语言且尚无双语字幕的视频创建双语字幕：可一次处理整季或整个媒体库。
+                            每种语言优先使用视频旁边的 .srt 文件，否则使用视频中的文本轨道（不会使用强制字幕或图像字幕）。
+                            布局和选项沿用“合并”选项卡。再次运行时只处理新视频。
+                        </p>
+                        <div class="options-grid">
+                            <div class="option-group">
+                                <label for="batchLang1">语言 1：</label>
+                                <select id="batchLang1" is="emby-select"></select>
+                            </div>
+                            <div class="option-group">
+                                <label for="batchLang2">语言 2：</label>
+                                <select id="batchLang2" is="emby-select"></select>
+                            </div>
+                        </div>
+                        <label class="merger-check" style="margin-top:12px;">
+                            <input type="checkbox" id="batchTranslate">
+                            <span>自动翻译缺失语言：如果只有一种语言，则从该语言翻译另一种；如果两种语言都不存在，则从第一条可用字幕翻译两种语言。
+                            翻译结果也会保存在视频旁边（<em>Film.fr.srt</em>）。使用“翻译”选项卡中的引擎。</span>
+                        </label>
+                        <p class="merger-help" style="margin-top:6px;">
+                            使用 Google 翻译时，每部电影约需一分钟；连续处理几十部电影后，Google 可能会在数小时内拒绝请求。
+                            此时批处理会停止并提示原因；稍后重新运行即可从中断处继续。
+                        </p>
+                        <div class="option-group" style="margin-top:12px;">
+                            <label for="batchScope">范围：</label>
+                            <select id="batchScope" is="emby-select">
+                                <option value="folder">当前电影或剧集所在文件夹（例如整季）</option>
+                                <option value="all">所有媒体库</option>
+                            </select>
+                        </div>
+                        <div class="merger-actions">
+                            <button id="btnBatchPreview" type="button" is="emby-button" class="raised">
+                                <span>预览（不做修改）</span>
+                            </button>
+                            <button id="btnBatchApply" type="button" is="emby-button" class="raised button-submit" style="display:none;">
+                                <span>创建双语字幕</span>
+                            </button>
+                        </div>
+                        <div id="batchProgress" style="display:none; margin-top:12px;">
+                            <div class="progress-track" style="margin-top:0;">
+                                <div id="batchProgressBar" class="progress-fill"></div>
+                            </div>
+                            <span id="batchProgressLabel" class="progress-label">准备中...</span>
+                            <div class="merger-actions" style="margin-top:10px;">
+                                <button id="btnBatchCancel" type="button" is="emby-button" class="raised">
+                                    <span>取消</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="batchResult" class="merger-result"></div>
+                    </div>
+
+                    <div class="merger-card">
+                        <h3>清理所有媒体库</h3>
+                        <p class="merger-help">
+                            对所有电影和剧集执行与“规范化”选项卡相同的清理。
+                            请先预览：预览会列出将执行的操作，但不会修改文件。
+                            原始 .srt 文件不会被删除。删除操作不可撤销。
+                        </p>
+                        <label class="merger-check">
+                            <input type="checkbox" checked disabled>
+                            <span>删除视频内置文本字幕的副本（Emby 中始终会重复显示）</span>
+                        </label>
+                        <label class="merger-check">
+                            <input type="checkbox" id="libCleanupConversions">
+                            <span>同时删除从视频轨道提取的其他 .srt：ASS/SSA 转换文件和旧脚本生成的文件（如果某种语言只有 ASS 字幕，不支持 ASS 的设备将无法显示）</span>
+                        </label>
+                        <label class="merger-check">
+                            <input type="checkbox" id="libCleanupBilingual">
+                            <span>同时删除双语字幕：合并生成的文件，以及其他工具生成的 <em>Film.dual.….srt</em> 文件（需要重新合并才能恢复）</span>
+                        </label>
+                        <label class="merger-check">
+                            <input type="checkbox" id="libCleanupNote">
+                            <span>移除“已为 Emby 规范化”备注：修改 .mkv 字幕轨道标题（仅修改 .mkv 文件头，不影响画面和音频）以及重命名过的原始 .srt 文件名。不会删除文件。</span>
+                        </label>
+                        <div class="merger-actions">
+                            <button id="btnLibCleanupPreview" type="button" is="emby-button" class="raised">
+                                <span>预览（不做修改）</span>
+                            </button>
+                            <button id="btnLibCleanupApply" type="button" is="emby-button" class="raised button-submit" style="display:none;">
+                                <span>应用到所有媒体库</span>
+                            </button>
+                        </div>
+                        <div id="libProgress" style="display:none; margin-top:12px;">
+                            <div class="progress-track" style="margin-top:0;">
+                                <div id="libProgressBar" class="progress-fill"></div>
+                            </div>
+                            <span id="libProgressLabel" class="progress-label">准备中...</span>
+                            <div class="merger-actions" style="margin-top:10px;">
+                                <button id="btnLibCancel" type="button" is="emby-button" class="raised">
+                                    <span>取消</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="libResult" class="merger-result"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
